@@ -1,0 +1,240 @@
+[
+  {
+    "id": "snake-plant",
+    "name": "Snake Plant",
+    "price": 15,
+    "image": "images/products/snake-plant.jpg",
+    "categories": [
+      "Air Purifying Plants",
+      "Low Maintenance Plants"
+    ]
+  },
+  {
+    "id": "spider-plant",
+    "name": "Spider Plant",
+    "price": 12,
+    "image": "images/products/spider-plant.jpg",
+    "categories": [
+      "Air Purifying Plants"
+    ]
+  },
+  {
+    "id": "peace-lily",
+    "name": "Peace Lily",
+    "price": 18,
+    "image": "images/products/peace-lily.jpg",
+    "categories": [
+      "Air Purifying Plants"
+    ]
+  },
+  {
+    "id": "boston-fern",
+    "name": "Boston Fern",
+    "price": 20,
+    "image": "images/products/boston-fern.jpg",
+    "categories": [
+      "Air Purifying Plants"
+    ]
+  },
+  {
+    "id": "rubber-plant",
+    "name": "Rubber Plant",
+    "price": 17,
+    "image": "images/products/rubber-plant.jpg",
+    "categories": [
+      "Air Purifying Plants"
+    ]
+  },
+  {
+    "id": "aloe-vera",
+    "name": "Aloe Vera",
+    "price": 14,
+    "image": "images/products/aloe-vera.jpg",
+    "categories": [
+      "Air Purifying Plants",
+      "Medicinal Plants"
+    ]
+  },
+  {
+    "id": "lavender",
+    "name": "Lavender",
+    "price": 20,
+    "image": "images/products/lavender.jpg",
+    "categories": [
+      "Aromatic Fragrant Plants",
+      "Insect Repellent Plants"
+    ]
+  },
+  {
+    "id": "jasmine",
+    "name": "Jasmine",
+    "price": 18,
+    "image": "images/products/jasmine.jpg",
+    "categories": [
+      "Aromatic Fragrant Plants"
+    ]
+  },
+  {
+    "id": "rosemary",
+    "name": "Rosemary",
+    "price": 15,
+    "image": "images/products/rosemary.jpg",
+    "categories": [
+      "Aromatic Fragrant Plants"
+    ]
+  },
+  {
+    "id": "mint",
+    "name": "Mint",
+    "price": 12,
+    "image": "images/products/mint.jpg",
+    "categories": [
+      "Aromatic Fragrant Plants"
+    ]
+  },
+  {
+    "id": "lemon-balm",
+    "name": "Lemon Balm",
+    "price": 14,
+    "image": "images/products/lemon-balm.jpg",
+    "categories": [
+      "Aromatic Fragrant Plants",
+      "Medicinal Plants"
+    ]
+  },
+  {
+    "id": "hyacinth",
+    "name": "Hyacinth",
+    "price": 22,
+    "image": "images/products/hyacinth.jpg",
+    "categories": [
+      "Aromatic Fragrant Plants"
+    ]
+  },
+  {
+    "id": "oregano",
+    "name": "oregano",
+    "price": 10,
+    "image": "images/products/oregano.jpg",
+    "categories": [
+      "Insect Repellent Plants"
+    ]
+  },
+  {
+    "id": "marigold",
+    "name": "Marigold",
+    "price": 8,
+    "image": "images/products/marigold.jpg",
+    "categories": [
+      "Insect Repellent Plants"
+    ]
+  },
+  {
+    "id": "geraniums",
+    "name": "Geraniums",
+    "price": 20,
+    "image": "images/products/geraniums.jpg",
+    "categories": [
+      "Insect Repellent Plants"
+    ]
+  },
+  {
+    "id": "basil",
+    "name": "Basil",
+    "price": 9,
+    "image": "images/products/basil.jpg",
+    "categories": [
+      "Insect Repellent Plants"
+    ]
+  },
+  {
+    "id": "catnip",
+    "name": "Catnip",
+    "price": 13,
+    "image": "images/products/catnip.jpg",
+    "categories": [
+      "Insect Repellent Plants"
+    ]
+  },
+  {
+    "id": "echinacea",
+    "name": "Echinacea",
+    "price": 16,
+    "image": "images/products/echinacea.jpg",
+    "categories": [
+      "Medicinal Plants"
+    ]
+  },
+  {
+    "id": "peppermint",
+    "name": "Peppermint",
+    "price": 13,
+    "image": "images/products/peppermint.jpg",
+    "categories": [
+      "Medicinal Plants"
+    ]
+  },
+  {
+    "id": "chamomile",
+    "name": "Chamomile",
+    "price": 15,
+    "image": "images/products/chamomile.jpg",
+    "categories": [
+      "Medicinal Plants"
+    ]
+  },
+  {
+    "id": "calendula",
+    "name": "Calendula",
+    "price": 12,
+    "image": "images/products/calendula.jpg",
+    "categories": [
+      "Medicinal Plants"
+    ]
+  },
+  {
+    "id": "zz-plant",
+    "name": "ZZ Plant",
+    "price": 25,
+    "image": "images/products/zz-plant.jpg",
+    "categories": [
+      "Low Maintenance Plants"
+    ]
+  },
+  {
+    "id": "pothos",
+    "name": "Pothos",
+    "price": 10,
+    "image": "images/products/pothos.jpg",
+    "categories": [
+      "Low Maintenance Plants"
+    ]
+  },
+  {
+    "id": "cast-iron-plant",
+    "name": "Cast Iron Plant",
+    "price": 20,
+    "image": "images/products/cast-iron-plant.jpg",
+    "categories": [
+      "Low Maintenance Plants"
+    ]
+  },
+  {
+    "id": "succulents",
+    "name": "Succulents",
+    "price": 18,
+    "image": "images/products/succulents.jpg",
+    "categories": [
+      "Low Maintenance Plants"
+    ]
+  },
+  {
+    "id": "aglaonema",
+    "name": "Aglaonema",
+    "price": 22,
+    "image": "images/products/aglaonema.jpg",
+    "categories": [
+      "Low Maintenance Plants"
+    ]
+  }
+]

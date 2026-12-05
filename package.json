@@ -8,8 +8,9 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
     "build": "vite build",
+    "test": "node --test",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite build; vite preview --host"
+    "preview": "vite preview --host"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.2.3",

@@ -1,89 +1,36 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { removeItem, updateQuantity } from './CartSlice';
+import { useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { removeItem, selectCartItems, selectCartQuantity, selectCartTotal, updateQuantity } from './CartSlice';
+import { formatPrice } from './catalog';
 import './CartItem.css';
 
-const CartItem = ({ onContinueShopping }) => {
-  const cart = useSelector(state => state.cart.items);
+function CartItem({ open, onClose }) {
+  const dialogRef = useRef(null);
   const dispatch = useDispatch();
+  const items = useSelector(selectCartItems);
+  const quantity = useSelector(selectCartQuantity);
+  const total = useSelector(selectCartTotal);
 
-  // Calculate total amount for all products in the cart
-  const calculateTotalAmount = () => {
-  let total = 0;
-  cart.forEach(item => {
-    const cost = parseFloat(item.cost.toString().replace('$', '')); 
-    total += cost * item.quantity;
-  });
-  return total;
-};
-const calculateTotalQuantity = () => {
- return CartItems ? CartItems.reduce((total, item) => total + item.quantity, 0) : 0;
-  };
-
-  const handleContinueShopping = (e) => {
-  e.preventDefault();
-  onContinueShopping(); // Call the function passed as a prop to continue shopping
-  e.target.blur(); // Remove focus from the button to prevent accidental double clicks
-  e.target.style.backgroundColor = 'transparent'; // Reset button background color
-  e.target.style.color = 'black'; // Reset button text color
-  e.target.style.border = '1px solid black'; // Reset button border   
-  };
-const handleCheckoutShopping = (e) => {
-  alert('Functionality to be added for future reference');
-};
-
-
-  const handleIncrement = (item) => {
-    dispatch(updateQuantity({ name: item.name, quantity: item.quantity + 1 }));
-  };
-
-  const handleDecrement = (item) => {
-    if (item.quantity > 1) {
-      dispatch(updateQuantity({ name: item.name, quantity: item.quantity - 1 }));
-    } else {
-      dispatch(removeItem(item.name)); // If quantity is 1, remove the item from the cart
-    }
-  };
-
-  const handleRemove = (item) => {
-    dispatch(removeItem(item.name)); // Dispatch action to remove the item from the cart
-  };
-
-  // Calculate total cost based on quantity for an item
-  const calculateTotalCost = (item) => {
-  };
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
 
   return (
-    <div className="cart-container">
-      <h2 style={{ color: 'black' }}>Total Cart Amount: ${calculateTotalAmount()}</h2>
-      <div>
-        {cart.map(item => (
-          <div className="cart-item" key={item.name}>
-            <img className="cart-item-image" src={item.image} alt={item.name} />
-            <div className="cart-item-details">
-              <div className="cart-item-name">{item.name}</div>
-              <div className="cart-item-cost">{item.cost}</div>
-              <div className="cart-item-quantity">
-                <button className="cart-item-button cart-item-button-dec" onClick={() => handleDecrement(item)}>-</button>
-                <span className="cart-item-quantity-value">{item.quantity}</span>
-                <button className="cart-item-button cart-item-button-inc" onClick={() => handleIncrement(item)}>+</button>
-              </div>
-              <div className="cart-item-total">Total: ${calculateTotalCost(item)}</div>
-              <button className="cart-item-delete" onClick={() => handleRemove(item)}>Delete</button>
-            </div>
+    <dialog className="cart-dialog" ref={dialogRef} onClose={onClose} onCancel={onClose} onClick={(event) => { if (event.target === dialogRef.current) onClose(); }} aria-labelledby="cart-title">
+      <div className="cart-panel">
+        <div className="cart-panel__header"><div><p className="eyebrow">Your selection</p><h2 id="cart-title">Your cart <span>({quantity})</span></h2></div><button className="cart-close" type="button" onClick={onClose} aria-label="Close cart">×</button></div>
+        {items.length ? <div className="cart-panel__items">{items.map((item) => <article className="cart-line" key={item.id}>
+          <img src={item.image} alt={`${item.name} plant`} width="120" height="140" />
+          <div className="cart-line__body"><div className="cart-line__top"><h3>{item.name}</h3><strong>{formatPrice(item.price * item.quantity)}</strong></div><p>{formatPrice(item.price)} each</p>
+            <div className="cart-line__actions"><div className="quantity-control" aria-label={`${item.name} quantity`}><button type="button" aria-label={`Decrease ${item.name} quantity`} onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity - 1 }))}>−</button><span aria-live="polite">{item.quantity}</span><button type="button" aria-label={`Increase ${item.name} quantity`} onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))}>+</button></div><button className="remove-button" type="button" onClick={() => dispatch(removeItem(item.id))} aria-label={`Remove ${item.name} from cart`}>Remove</button></div>
           </div>
-        ))}
+        </article>)}</div> : <div className="cart-empty"><span aria-hidden="true">✳</span><h3>Room for something green.</h3><p>Your cart is empty. Explore the nursery and see what catches your eye.</p><button type="button" className="button button--dark" onClick={onClose}>Explore plants</button></div>}
+        <div className="cart-panel__footer"><div className="cart-panel__total"><span>Subtotal · {quantity} {quantity === 1 ? 'plant' : 'plants'}</span><strong>{formatPrice(total)}</strong></div><p>Checkout is not available in this demo.</p><button type="button" className="cart-panel__continue" onClick={onClose}>Continue shopping <span aria-hidden="true">↗</span></button></div>
       </div>
-      <div style={{ marginTop: '20px', color: 'black' }} className='total_cart_amount'></div>
-      <div className="continue_shopping_btn">
-        <button className="get-started-button" onClick={(e) => handleContinueShopping(e)}>Continue Shopping</button>
-        <br />
-        <button className="get-started-button1">Checkout</button>
-      </div>
-    </div>
+    </dialog>
   );
-};
+}
 
 export default CartItem;
-
-
