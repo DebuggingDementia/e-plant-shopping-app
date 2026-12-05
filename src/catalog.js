@@ -1,12 +1,5 @@
 import catalog from './catalog.json';
-
-export const categories = [
-  'Air Purifying Plants',
-  'Aromatic Fragrant Plants',
-  'Insect Repellent Plants',
-  'Medicinal Plants',
-  'Low Maintenance Plants',
-];
+export { categories, collectionIntroductions } from './catalogMeta';
 
 export const products = catalog.map((product) => ({
   ...product,
@@ -16,8 +9,10 @@ export const products = catalog.map((product) => ({
 export const featuredProducts = ['snake-plant', 'lavender', 'pothos']
   .map((id) => products.find((product) => product.id === id));
 
-export const formatPrice = (amount) => new Intl.NumberFormat('en-US', {
+const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
   maximumFractionDigits: 0,
-}).format(amount);
+});
+
+export const formatPrice = (amount) => currencyFormatter.format(amount);

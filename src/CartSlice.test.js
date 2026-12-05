@@ -23,3 +23,9 @@ test('one product across collections shares a cart line and totals stay numeric'
   assert.deepEqual(cart.items, []);
   assert.equal(selectCartQuantity({ cart }), 0);
 });
+
+test('a product detail selection can add several plants at once', () => {
+  const cart = reducer(undefined, addItem({ ...snakePlant, quantity: 3 }));
+  assert.equal(selectCartQuantity({ cart }), 3);
+  assert.equal(selectCartTotal({ cart }), 45);
+});

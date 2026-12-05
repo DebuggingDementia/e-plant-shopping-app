@@ -6,16 +6,17 @@ const cartSlice = createSlice({
   reducers: {
     addItem(state, action) {
       const product = action.payload;
+      const amount = Number.isInteger(product.quantity) && product.quantity > 0 ? product.quantity : 1;
       const existing = state.items.find((item) => item.id === product.id);
       if (existing) {
-        existing.quantity += 1;
+        existing.quantity += amount;
       } else {
         state.items.push({
           id: product.id,
           name: product.name,
           image: product.image,
           price: product.price,
-          quantity: 1,
+          quantity: amount,
         });
       }
     },

@@ -7,7 +7,8 @@
     "categories": [
       "Air Purifying Plants",
       "Low Maintenance Plants"
-    ]
+    ],
+    "description": "Produces oxygen at night, improving air quality."
   },
   {
     "id": "spider-plant",
@@ -16,7 +17,8 @@
     "image": "images/products/spider-plant.jpg",
     "categories": [
       "Air Purifying Plants"
-    ]
+    ],
+    "description": "Filters formaldehyde and xylene from the air."
   },
   {
     "id": "peace-lily",
@@ -25,7 +27,8 @@
     "image": "images/products/peace-lily.jpg",
     "categories": [
       "Air Purifying Plants"
-    ]
+    ],
+    "description": "Removes mold spores and purifies the air."
   },
   {
     "id": "boston-fern",
@@ -34,7 +37,8 @@
     "image": "images/products/boston-fern.jpg",
     "categories": [
       "Air Purifying Plants"
-    ]
+    ],
+    "description": "Adds humidity to the air and removes toxins."
   },
   {
     "id": "rubber-plant",
@@ -43,7 +47,8 @@
     "image": "images/products/rubber-plant.jpg",
     "categories": [
       "Air Purifying Plants"
-    ]
+    ],
+    "description": "Easy to care for and effective at removing toxins."
   },
   {
     "id": "aloe-vera",
@@ -53,7 +58,8 @@
     "categories": [
       "Air Purifying Plants",
       "Medicinal Plants"
-    ]
+    ],
+    "description": "Purifies the air and has healing properties for skin."
   },
   {
     "id": "lavender",
@@ -63,7 +69,8 @@
     "categories": [
       "Aromatic Fragrant Plants",
       "Insect Repellent Plants"
-    ]
+    ],
+    "description": "Calming scent, used in aromatherapy."
   },
   {
     "id": "jasmine",
@@ -72,7 +79,8 @@
     "image": "images/products/jasmine.jpg",
     "categories": [
       "Aromatic Fragrant Plants"
-    ]
+    ],
+    "description": "Sweet fragrance, promotes relaxation."
   },
   {
     "id": "rosemary",
@@ -81,7 +89,8 @@
     "image": "images/products/rosemary.jpg",
     "categories": [
       "Aromatic Fragrant Plants"
-    ]
+    ],
+    "description": "Invigorating scent, often used in cooking."
   },
   {
     "id": "mint",
@@ -90,7 +99,8 @@
     "image": "images/products/mint.jpg",
     "categories": [
       "Aromatic Fragrant Plants"
-    ]
+    ],
+    "description": "Refreshing aroma, used in teas and cooking."
   },
   {
     "id": "lemon-balm",
@@ -100,7 +110,8 @@
     "categories": [
       "Aromatic Fragrant Plants",
       "Medicinal Plants"
-    ]
+    ],
+    "description": "Citrusy scent, relieves stress and promotes sleep."
   },
   {
     "id": "hyacinth",
@@ -109,7 +120,8 @@
     "image": "images/products/hyacinth.jpg",
     "categories": [
       "Aromatic Fragrant Plants"
-    ]
+    ],
+    "description": "Hyacinth is a beautiful flowering plant known for its fragrant."
   },
   {
     "id": "oregano",
@@ -118,7 +130,8 @@
     "image": "images/products/oregano.jpg",
     "categories": [
       "Insect Repellent Plants"
-    ]
+    ],
+    "description": "The oregano plants contains compounds that can deter certain insects."
   },
   {
     "id": "marigold",
@@ -127,7 +140,8 @@
     "image": "images/products/marigold.jpg",
     "categories": [
       "Insect Repellent Plants"
-    ]
+    ],
+    "description": "Natural insect repellent, also adds color to the garden."
   },
   {
     "id": "geraniums",
@@ -136,7 +150,8 @@
     "image": "images/products/geraniums.jpg",
     "categories": [
       "Insect Repellent Plants"
-    ]
+    ],
+    "description": "Known for their insect-repelling properties while adding a pleasant scent."
   },
   {
     "id": "basil",
@@ -145,7 +160,8 @@
     "image": "images/products/basil.jpg",
     "categories": [
       "Insect Repellent Plants"
-    ]
+    ],
+    "description": "Repels flies and mosquitoes, also used in cooking."
   },
   {
     "id": "catnip",
@@ -154,7 +170,8 @@
     "image": "images/products/catnip.jpg",
     "categories": [
       "Insect Repellent Plants"
-    ]
+    ],
+    "description": "Repels mosquitoes and attracts cats."
   },
   {
     "id": "echinacea",
@@ -163,7 +180,8 @@
     "image": "images/products/echinacea.jpg",
     "categories": [
       "Medicinal Plants"
-    ]
+    ],
+    "description": "Boosts immune system, helps fight colds."
   },
   {
     "id": "peppermint",
@@ -172,7 +190,8 @@
     "image": "images/products/peppermint.jpg",
     "categories": [
       "Medicinal Plants"
-    ]
+    ],
+    "description": "Relieves digestive issues and headaches."
   },
   {
     "id": "chamomile",
@@ -181,7 +200,8 @@
     "image": "images/products/chamomile.jpg",
     "categories": [
       "Medicinal Plants"
-    ]
+    ],
+    "description": "Soothes anxiety and promotes sleep."
   },
   {
     "id": "calendula",
@@ -190,7 +210,8 @@
     "image": "images/products/calendula.jpg",
     "categories": [
       "Medicinal Plants"
-    ]
+    ],
+    "description": "Heals wounds and soothes skin irritations."
   },
   {
     "id": "zz-plant",
@@ -199,7 +220,8 @@
     "image": "images/products/zz-plant.jpg",
     "categories": [
       "Low Maintenance Plants"
-    ]
+    ],
+    "description": "Thrives in low light and requires minimal watering."
   },
   {
     "id": "pothos",
@@ -208,7 +230,8 @@
     "image": "images/products/pothos.jpg",
     "categories": [
       "Low Maintenance Plants"
-    ]
+    ],
+    "description": "Tolerates neglect and can grow in various conditions."
   },
   {
     "id": "cast-iron-plant",
@@ -217,7 +240,8 @@
     "image": "images/products/cast-iron-plant.jpg",
     "categories": [
       "Low Maintenance Plants"
-    ]
+    ],
+    "description": "Hardy plant that tolerates low light and neglect."
   },
   {
     "id": "succulents",
@@ -226,7 +250,8 @@
     "image": "images/products/succulents.jpg",
     "categories": [
       "Low Maintenance Plants"
-    ]
+    ],
+    "description": "Drought-tolerant plants with unique shapes and colors."
   },
   {
     "id": "aglaonema",
@@ -235,6 +260,7 @@
     "image": "images/products/aglaonema.jpg",
     "categories": [
       "Low Maintenance Plants"
-    ]
+    ],
+    "description": "Requires minimal care and adds color to indoor spaces."
   }
 ]
