@@ -86,3 +86,5 @@ h2{font-size:clamp(46px,6.2vw,104px);line-height:.99;margin-bottom:0}
 .plant-card__image-wrap{border:0;padding:0;width:100%;cursor:pointer;text-align:left;color:inherit}
 .plant-card__title-button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left;cursor:pointer}
 .plant-card__title-button:hover{text-decoration:underline;text-underline-offset:4px}
+
+.mobile-account-link{display:none;font-size:13px;font-weight:700;text-decoration:none}.catalog-load-error{padding-top:12px;padding-bottom:12px;background:#f4ddd5;color:#723c2d;font-size:14px}.catalog-load-error button{border:0;background:none;text-decoration:underline;color:inherit;font:inherit}.cart-panel__checkout{display:block;width:100%;border:0;background:#203a30;color:white;padding:17px 19px;font-size:13px;font-weight:700;margin-bottom:10px}.cart-panel__checkout:hover{background:#345846}.cart-status{padding:15px 30px}.plant-card__action:disabled,.detail-add:disabled{opacity:.5;cursor:not-allowed}@media(max-width:760px){.mobile-account-link{display:block}}

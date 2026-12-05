@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
-import { categories, featuredProducts, products } from './catalog';
+
 import ProductCard from './ProductCard';
 import { ArrowIcon } from './Icons';
 
 const image = (name) => `${import.meta.env.BASE_URL}images/editorial/${name}.jpg`;
 const catalogHref = (category) => `${import.meta.env.BASE_URL}?view=catalog${category ? `&category=${encodeURIComponent(category)}` : ''}`;
 
-function HomePage({ onNavigateCatalog, onOpenDetails }) {
+function HomePage({ onNavigateCatalog, onOpenDetails, products, categories }) {
+  const featuredProducts = ['snake-plant', 'lavender', 'pothos'].map((id) => products.find((product) => product.id === id)).filter(Boolean);
   useEffect(() => {
     const targets = document.querySelectorAll('[data-reveal]');
     if (!('IntersectionObserver' in window)) {
