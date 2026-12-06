@@ -84,6 +84,11 @@ class Category(models.Model):
 
 
 class Product(models.Model):
+    class PublicationStatus(models.TextChoices):
+        DRAFT = 'draft', 'Draft'
+        PUBLISHED = 'published', 'Published'
+        ARCHIVED = 'archived', 'Archived'
+
     id = models.CharField(max_length=80, primary_key=True)
     slug = models.SlugField(max_length=100, unique=True)
     name = models.CharField(max_length=160)
@@ -93,6 +98,7 @@ class Product(models.Model):
     currency = models.CharField(max_length=3, default='USD')
     stock_quantity = models.PositiveIntegerField(default=0)
     active = models.BooleanField(default=True)
+    publication_status = models.CharField(max_length=12, choices=PublicationStatus.choices, default=PublicationStatus.PUBLISHED, db_index=True)
     sort_order = models.PositiveIntegerField(default=0)
     categories = models.ManyToManyField(Category, related_name='products')
     botanical_name = models.CharField(max_length=160, blank=True)
@@ -108,6 +114,12 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        self.active = self.publication_status == self.PublicationStatus.PUBLISHED
+        if kwargs.get('update_fields') is not None and 'publication_status' in kwargs['update_fields']:
+            kwargs['update_fields'] = set(kwargs['update_fields']) | {'active'}
+        super().save(*args, **kwargs)
 
 
 class ProductImage(models.Model):
@@ -220,3 +232,57 @@ class OrderItem(models.Model):
     quantity = models.PositiveIntegerField()
     currency = models.CharField(max_length=3)
     line_total = models.DecimalField(max_digits=11, decimal_places=2)
+
+
+class AuditLog(models.Model):
+    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='staff_actions')
+    action = models.CharField(max_length=60)
+    target_type = models.CharField(max_length=40)
+    target_id = models.CharField(max_length=100)
+    summary = models.CharField(max_length=240)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+
+
+class AnalyticsSession(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    started_at = models.DateTimeField(default=timezone.now, db_index=True)
+    last_seen_at = models.DateTimeField(default=timezone.now)
+    entry_route = models.CharField(max_length=60, default='unknown')
+    source = models.CharField(max_length=60, default='direct / unknown')
+    medium = models.CharField(max_length=60, blank=True)
+    campaign = models.CharField(max_length=60, blank=True)
+    device_category = models.CharField(max_length=12, default='desktop')
+
+    class Meta:
+        indexes = [models.Index(fields=['started_at', 'source']), models.Index(fields=['entry_route', 'started_at'])]
+
+
+class AnalyticsEvent(models.Model):
+    class Kind(models.TextChoices):
+        PAGE_VIEW = 'page_view', 'Page view'
+        PRODUCT_VIEW = 'product_view', 'Product view'
+        SEARCH = 'search_performed', 'Search performed'
+        CATEGORY = 'category_selected', 'Category selected'
+        ADD = 'add_to_cart', 'Add to cart'
+        REMOVE = 'remove_from_cart', 'Remove from cart'
+        CHECKOUT = 'checkout_started', 'Checkout started'
+        REGISTER = 'registration_created', 'Registration created'
+        ORDER = 'order_created', 'Order created'
+
+    event_id = models.UUIDField(unique=True)
+    session = models.ForeignKey(AnalyticsSession, on_delete=models.CASCADE, related_name='events')
+    kind = models.CharField(max_length=32, choices=Kind.choices)
+    route = models.CharField(max_length=60)
+    product_id = models.CharField(max_length=80, blank=True)
+    category_slug = models.SlugField(max_length=110, blank=True)
+    query_length = models.PositiveSmallIntegerField(null=True, blank=True)
+    result_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    order = models.OneToOneField(Order, null=True, blank=True, on_delete=models.SET_NULL, related_name='analytics_event')
+    occurred_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['occurred_at', 'id']
+        indexes = [models.Index(fields=['session', 'occurred_at']), models.Index(fields=['kind', 'occurred_at']), models.Index(fields=['product_id', 'occurred_at'])]

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { collectionIntroductions, formatPrice } from './catalog';
 import { defaultFilters, filtersToSearch, readFilters, sortOptions } from './catalogFilters';
 import { api } from './api';
+import { track } from './tracking';
 import ProductCard from './ProductCard';
 import './CatalogPage.css';
 
@@ -25,7 +26,7 @@ function FilterDrawer({ value, onChange, onClose, onApply, products, categories,
   return <dialog className="filter-dialog" ref={dialogRef} aria-labelledby="filter-dialog-title" onCancel={onClose} onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}><div className="filter-drawer"><div className="filter-drawer__header"><div><p className="eyebrow">Refine your search</p><h2 id="filter-dialog-title">Filters</h2></div><button type="button" className="filter-drawer__close" onClick={onClose} aria-label="Close filters">×</button></div><p className="filter-drawer__hint">Selections apply when you show results.</p><div className="filter-drawer__body"><FilterFields value={value} onChange={onChange} products={products} categories={categories} /></div><div className="filter-drawer__footer"><button type="button" className="filter-drawer__reset" onClick={() => onChange({ categories: [], min: '', max: '' })}>Reset filters</button><button type="button" className="filter-drawer__apply" disabled={invalid} onClick={onApply}>Show results{resultCount != null ? ` (${resultCount})` : ''}</button></div></div></dialog>;
 }
 
-function CatalogPage({ onOpenDetails, products, categories }) {
+function CatalogPage({ onOpenDetails, products, categories, categorySlugs }) {
   const [filters, setFilters] = useState(() => readFilters(window.location.search));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pending, setPending] = useState({ categories: [], min: '', max: '' });
@@ -42,7 +43,7 @@ function CatalogPage({ onOpenDetails, products, categories }) {
   useEffect(() => {
     if (filters.min !== '' && filters.max !== '' && Number(filters.min) > Number(filters.max)) return;
     const controller = new AbortController();
-    const timeout = setTimeout(async () => { setLoading(true); try { const data = await api(`products/?${queryFor(filters, page)}`, { signal: controller.signal }); setResults(data.results); setCount(data.count); setError(''); } catch (failure) { if (failure.name !== 'AbortError') setError(failure.message); } finally { if (!controller.signal.aborted) setLoading(false); } }, filters.q ? 220 : 0);
+    const timeout = setTimeout(async () => { setLoading(true); try { const data = await api(`products/?${queryFor(filters, page)}`, { signal: controller.signal }); setResults(data.results); setCount(data.count); setError(''); if (filters.q.trim()) track('search_performed', { route: 'catalog', query_length: Math.min(200, filters.q.trim().length), result_count: Math.min(10000, data.count) }); } catch (failure) { if (failure.name !== 'AbortError') setError(failure.message); } finally { if (!controller.signal.aborted) setLoading(false); } }, filters.q ? 220 : 0);
     return () => { clearTimeout(timeout); controller.abort(); };
   }, [filters, page]);
   useEffect(() => {
@@ -51,7 +52,7 @@ function CatalogPage({ onOpenDetails, products, categories }) {
     const timeout = setTimeout(async () => { try { const data = await api(`products/?${queryFor({ ...filters, ...pending }, 1)}`, { signal: controller.signal }); setPendingCount(data.count); } catch { setPendingCount(null); } }, 150);
     return () => { clearTimeout(timeout); controller.abort(); };
   }, [pending, drawerOpen, filters]);
-  const update = (changes) => { setPage(1); setFilters((current) => ({ ...current, ...changes })); };
+  const update = (changes) => { if (changes.categories) for (const category of changes.categories) if (!filters.categories.includes(category) && categorySlugs[category]) track('category_selected', { route: 'catalog', category_slug: categorySlugs[category] }); setPage(1); setFilters((current) => ({ ...current, ...changes })); };
   const clearAll = () => { setPage(1); setFilters((current) => ({ ...defaultFilters, sort: current.sort })); };
   const openDrawer = () => { setPending({ categories: [...filters.categories], min: filters.min, max: filters.max }); setDrawerOpen(true); };
   const chips = [

@@ -22,6 +22,7 @@ backend/.venv/bin/python -m pip install -r backend/requirements.txt
 backend/scripts/local-postgres.sh
 backend/.venv/bin/python backend/manage.py migrate
 backend/.venv/bin/python backend/manage.py seed_catalog --demo-stock 20
+backend/.venv/bin/python backend/manage.py setup_staff_roles
 npm ci
 ```
 
@@ -43,11 +44,13 @@ Open [http://127.0.0.1:5177/e-plant-shopping-app/](http://127.0.0.1:5177/e-plant
 pg_ctl -D backend/.local/pgdata stop
 ```
 
-Create a staff account for Django Admin at `/admin/`:
+Create a superuser for Django Admin at `/admin/`:
 
 ```sh
 backend/.venv/bin/python backend/manage.py createsuperuser
 ```
+
+The staff workspace is at [http://127.0.0.1:5177/dashboard](http://127.0.0.1:5177/dashboard). Assign existing staff accounts to one of the four dashboard groups in Django Admin as a superuser. Merely setting `is_staff` does not grant dashboard access. `setup_staff_roles` updates group permissions to the exact documented sets and can be rerun. See [DASHBOARD.md](DASHBOARD.md) for role boundaries, analytics definitions, and operations.
 
 During development, verification and password-reset links are written to the Django server console. The UI and API do not expose the raw links. To send real email in deployment, configure SMTP in `backend/.env` or deployment environment.
 
@@ -100,9 +103,9 @@ All API URLs are relative to the same origin under `/api/`. JSON is returned thr
 
 ## Production configuration
 
-Deploy `dist/` under `/e-plant-shopping-app/` and reverse proxy `/api/` and `/admin/` to Django on the **same HTTPS origin**. Serve Django static files from `backend/staticfiles/` after `collectstatic`, and uploaded images from `backend/media/`. The Vite `base` remains `/e-plant-shopping-app/`, so image and bundle paths retain the repository subpath. The frontend uses query routes, so no additional application route rewrite is needed beyond serving its `index.html` at the base path.
+Deploy `dist/` under `/e-plant-shopping-app/` and serve `/dashboard` and `/dashboard/` from the same `dist/index.html` without changing the browser URL. Reverse proxy `/api/` and `/admin/` to Django on the **same HTTPS origin**. Serve Django static files from `backend/staticfiles/` after `collectstatic`, and uploaded images from `backend/media/`. The Vite `base` remains `/e-plant-shopping-app/`, so image and bundle paths retain the repository subpath. Storefront navigation uses query routes; the dashboard needs the additional `/dashboard` rewrite.
 
-Set `DJANGO_DEBUG=0`, a generated `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, PostgreSQL connection values, `FRONTEND_ORIGIN`, and SMTP values. Production enables Secure and HttpOnly session cookies, Secure CSRF cookies, HTTPS redirect, and HSTS. Behind a trusted reverse proxy, set `DJANGO_TRUST_PROXY_SSL=1` only after the proxy overwrites `X-Forwarded-Proto`. Use a non-trust PostgreSQL authentication method and restrict database access. The application does not provide payment, tax, shipping rates, or email delivery without external SMTP configuration.
+Set `DJANGO_DEBUG=0`, a generated `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, PostgreSQL connection values, `FRONTEND_ORIGIN`, and SMTP values. Production enables Secure and HttpOnly session cookies, Secure CSRF cookies, HTTPS redirect, and HSTS. Behind a trusted reverse proxy, set `DJANGO_TRUST_PROXY_SSL=1` only after the proxy overwrites `X-Forwarded-Proto`. Use a non-trust PostgreSQL authentication method and restrict database access. Configure a daily `purge_analytics` job for the retention setting. The application does not provide payment, tax, shipping rates, or email delivery without external SMTP configuration.
 
 GitHub Pages can serve the static build under the existing subpath, but it cannot host the Django API or provide the required same-origin session setup by itself. A working full-stack deployment needs hosting with a reverse proxy and PostgreSQL. The former static-only `gh-pages` deployment command was removed to avoid implying that a full-stack deployment is available on GitHub Pages.
 

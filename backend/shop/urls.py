@@ -1,7 +1,30 @@
 from django.urls import path
-from . import views
+from . import views, dashboard_views, analytics_views
 
 urlpatterns = [
+    path('analytics/consent/', analytics_views.consent_view),
+    path('analytics/delete/', analytics_views.delete_analytics_view),
+    path('analytics/events/', analytics_views.ingest_view),
+    path('dashboard/analytics/', analytics_views.summary_view),
+    path('dashboard/analytics/funnel/', analytics_views.funnel_view),
+    path('dashboard/journeys/sessions/', analytics_views.sessions_view),
+    path('dashboard/journeys/sessions/<uuid:session_id>/', analytics_views.session_detail_view),
+    path('dashboard/journeys/paths/', analytics_views.common_paths_view),
+    path('dashboard/me/', dashboard_views.dashboard_me),
+    path('dashboard/products/', dashboard_views.staff_products),
+    path('dashboard/products/bulk/', dashboard_views.staff_product_bulk),
+    path('dashboard/products/<slug:product_id>/', dashboard_views.staff_product),
+    path('dashboard/products/<slug:product_id>/images/', dashboard_views.staff_image_upload),
+    path('dashboard/products/<slug:product_id>/images/reorder/', dashboard_views.staff_image_reorder),
+    path('dashboard/products/<slug:product_id>/images/<int:image_id>/', dashboard_views.staff_image),
+    path('dashboard/categories/', dashboard_views.staff_categories),
+    path('dashboard/categories/<int:category_id>/', dashboard_views.staff_category),
+    path('dashboard/orders/', dashboard_views.staff_orders),
+    path('dashboard/orders/<uuid:order_id>/', dashboard_views.staff_order),
+    path('dashboard/orders/<uuid:order_id>/status/', dashboard_views.staff_order_status),
+    path('dashboard/customers/', dashboard_views.staff_customers),
+    path('dashboard/customers/<int:user_id>/', dashboard_views.staff_customer),
+    path('dashboard/activity/', dashboard_views.staff_activity),
     path('auth/session/', views.session_view),
     path('auth/register/', views.register_view),
     path('auth/login/', views.login_view),

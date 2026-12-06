@@ -2,11 +2,12 @@ import { useEffect } from 'react';
 
 import ProductCard from './ProductCard';
 import { ArrowIcon } from './Icons';
+import { track } from './tracking';
 
 const image = (name) => `${import.meta.env.BASE_URL}images/editorial/${name}.jpg`;
 const catalogHref = (category) => `${import.meta.env.BASE_URL}?view=catalog${category ? `&category=${encodeURIComponent(category)}` : ''}`;
 
-function HomePage({ onNavigateCatalog, onOpenDetails, products, categories }) {
+function HomePage({ onNavigateCatalog, onOpenDetails, products, categories, categorySlugs }) {
   const featuredProducts = ['snake-plant', 'lavender', 'pothos'].map((id) => products.find((product) => product.id === id)).filter(Boolean);
   useEffect(() => {
     const targets = document.querySelectorAll('[data-reveal]');
@@ -64,7 +65,7 @@ function HomePage({ onNavigateCatalog, onOpenDetails, products, categories }) {
             </div>
             <div className="collection-list" aria-label="Plant collections">
               {categories.map((item, index) => (
-                <a href={catalogHref(item)} className="collection-link" key={item} onClick={(event) => onNavigateCatalog(event, item)}>
+                <a href={catalogHref(item)} className="collection-link" key={item} onClick={(event) => { track('category_selected', { route: 'catalog', category_slug: categorySlugs[item] }); onNavigateCatalog(event, item); }}>
                   <span className="collection-link__number">0{index + 1}</span><span>{item}</span><span className="collection-link__count">{products.filter((product) => product.categories.includes(item)).length.toString().padStart(2, '0')} plants</span><ArrowIcon />
                 </a>
               ))}

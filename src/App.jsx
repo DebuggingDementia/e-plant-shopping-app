@@ -9,6 +9,8 @@ import CheckoutPage from './CheckoutPage';
 import HomePage from './HomePage';
 import { BagIcon } from './Icons';
 import ProductDetail from './ProductDetail';
+import AnalyticsConsent from './AnalyticsConsent';
+import { initializeTracking, track } from './tracking';
 import './App.css';
 
 const base = import.meta.env.BASE_URL;
@@ -18,10 +20,12 @@ function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const cartQuantity = useSelector(selectCartQuantity);
-  const { products, categories, catalogError, refreshCatalog } = useCommerce();
+  const { products, categories, categorySlugs, catalogError, refreshCatalog, ready } = useCommerce();
   const params = new URLSearchParams(routeKey);
   const view = params.get('view') || 'home';
   useEffect(() => { const onPop = () => setRouteKey(window.location.search); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop); }, []);
+  useEffect(() => { if (ready) initializeTracking().catch(() => {}); }, [ready]);
+  useEffect(() => { if (ready && view !== 'dashboard') { track('page_view', { route: view }); if (view === 'checkout') track('checkout_started', { route: 'checkout' }); } }, [view, ready]);
   useEffect(() => { document.title = `${view === 'home' ? 'A little green. A different feeling.' : view === 'catalog' ? 'Plant catalog' : view === 'checkout' ? 'Checkout' : 'Your account'} — Paradise Nursery`; }, [view]);
   const navigate = (destination, event) => {
     if (!isPlainClick(event)) return;
@@ -36,6 +40,7 @@ function App() {
   const navigateHome = (event, anchor = '') => navigate(`${base}${anchor}`, event);
   const navigateAccount = (section = 'overview', event, orderId) => { const query = new URLSearchParams({ view: 'account', section }); if (orderId) query.set('order', orderId); navigate(`${base}?${query}`, event); };
   const navigateCheckout = () => navigate(`${base}?view=checkout`);
+  const openDetails = (product) => { setSelectedProduct(product); track('product_view', { route: 'product', product_id: product.id }); };
   const openOrder = (orderId) => navigate(`${base}?view=account&section=orders&order=${orderId}&placed=1`);
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
@@ -46,8 +51,8 @@ function App() {
       <button className="cart-trigger" type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${cartQuantity} ${cartQuantity === 1 ? 'item' : 'items'}`}><BagIcon /><span className="cart-trigger__text">Cart</span><span className="cart-trigger__count">{cartQuantity}</span></button>
     </header>
     {catalogError && <div className="catalog-load-error page-gutter" role="alert">Catalog could not be loaded: {catalogError} <button type="button" onClick={refreshCatalog}>Retry</button></div>}
-    {view === 'catalog' ? <CatalogPage key="catalog" products={products} categories={categories} onOpenDetails={setSelectedProduct} /> : view === 'account' ? <AccountPage key={`${params.get('section') || params.get('action') || 'overview'}-${params.get('order') || ''}`} section={params.get('section') || params.get('action') || 'overview'} token={params.get('token')} orderId={params.get('order')} placed={params.get('placed') === '1'} onNavigate={navigateAccount} onShop={() => navigateCatalog()} /> : view === 'checkout' ? <CheckoutPage onNavigateAccount={() => navigateAccount('login')} onOrder={openOrder} /> : <HomePage products={products} categories={categories} onNavigateCatalog={navigateCatalog} onOpenDetails={setSelectedProduct} />}
-    <footer className="site-footer page-gutter"><a className="brand" href={`${base}#top`} onClick={(event) => navigateHome(event, '#top')}><span className="brand__mark" aria-hidden="true">✳</span><span>Paradise <em>Nursery</em></span></a><p>A little green. A different feeling.</p><a href="#main">Back to top ↑</a></footer>
+    {view === 'catalog' ? <CatalogPage key="catalog" products={products} categories={categories} categorySlugs={categorySlugs} onOpenDetails={openDetails} /> : view === 'account' ? <AccountPage key={`${params.get('section') || params.get('action') || 'overview'}-${params.get('order') || ''}`} section={params.get('section') || params.get('action') || 'overview'} token={params.get('token')} orderId={params.get('order')} placed={params.get('placed') === '1'} onNavigate={navigateAccount} onShop={() => navigateCatalog()} /> : view === 'checkout' ? <CheckoutPage onNavigateAccount={() => navigateAccount('login')} onOrder={openOrder} /> : <HomePage products={products} categories={categories} categorySlugs={categorySlugs} onNavigateCatalog={navigateCatalog} onOpenDetails={openDetails} />}
+    <footer className="site-footer page-gutter"><a className="brand" href={`${base}#top`} onClick={(event) => navigateHome(event, '#top')}><span className="brand__mark" aria-hidden="true">✳</span><span>Paradise <em>Nursery</em></span></a><p>A little green. A different feeling.</p><AnalyticsConsent /><a href="#main">Back to top ↑</a></footer>
     <CartItem open={cartOpen} onClose={() => setCartOpen(false)} onCheckout={navigateCheckout} />
     {selectedProduct && <ProductDetail product={selectedProduct} onClose={() => setSelectedProduct(null)} />}
   </>;

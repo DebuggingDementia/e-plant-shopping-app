@@ -3,6 +3,7 @@ import { CommerceContext } from './commerce';
 import { useDispatch, useSelector } from 'react-redux';
 import { addItem, removeItem, replaceItems, selectCartItems, setCartStatus, updateQuantity } from './CartSlice';
 import { api } from './api';
+import { track, resetTrackingQueue } from './tracking';
 
 const GUEST_KEY = 'paradise-nursery-guest-cart';
 const IMPORT_KEY = 'paradise-nursery-guest-import-key';
@@ -16,6 +17,7 @@ export function CommerceProvider({ children }) {
   const [ready, setReady] = useState(false);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categorySlugs, setCategorySlugs] = useState({});
   const [catalogError, setCatalogError] = useState('');
   const [cartError, setCartError] = useState('');
   const [mergeReport, setMergeReport] = useState(null);
@@ -23,7 +25,7 @@ export function CommerceProvider({ children }) {
   const refreshCatalog = useCallback(async () => {
     try {
       const [listing, groups] = await Promise.all([api('products/?page_size=48'), api('categories/')]);
-      setProducts(listing.results); setCategories(groups.map((item) => item.name)); setCatalogError('');
+      setProducts(listing.results); setCategories(groups.map((item) => item.name)); setCategorySlugs(Object.fromEntries(groups.map((item) => [item.name, item.slug]))); setCatalogError('');
     } catch (error) { setCatalogError(error.message); }
   }, []);
 
@@ -88,6 +90,7 @@ export function CommerceProvider({ children }) {
   useEffect(() => { if (ready && !user) localStorage.setItem(GUEST_KEY, JSON.stringify(items)); }, [items, ready, user]);
 
   const signIn = async (path, values) => {
+    resetTrackingQueue();
     const data = await api(`auth/${path}/`, { method: 'POST', body: values });
     setUser(data.user);
     await mergeGuest(readGuest());
@@ -95,26 +98,27 @@ export function CommerceProvider({ children }) {
   };
   const signOut = async () => {
     await api('auth/logout/', { method: 'POST' });
+    resetTrackingQueue();
     setUser(null); setMergeReport(null); setCartError('');
     dispatch(replaceItems([])); dispatch(setCartStatus('ready'));
     localStorage.removeItem(GUEST_KEY); localStorage.removeItem(IMPORT_KEY);
   };
   const addToCart = async (product, quantity = 1) => {
-    if (!user) { dispatch(addItem({ ...product, quantity })); return; }
-    try { const cart = await api('cart/', { method: 'POST', body: { product_id: product.id, quantity } }); dispatch(replaceItems(asCartItems(cart))); setCartError(''); }
+    if (!user) { dispatch(addItem({ ...product, quantity })); track('add_to_cart', { product_id: product.id }); return; }
+    try { const cart = await api('cart/', { method: 'POST', body: { product_id: product.id, quantity } }); dispatch(replaceItems(asCartItems(cart))); setCartError(''); track('add_to_cart', { product_id: product.id }); }
     catch (error) { setCartError(error.message); throw error; }
   };
   const changeQuantity = async (item, quantity) => {
-    if (!user) { dispatch(updateQuantity({ id: item.id, quantity })); return; }
-    try { const cart = quantity <= 0 ? await api(`cart/items/${item.id}/`, { method: 'DELETE' }) : await api(`cart/items/${item.id}/`, { method: 'PATCH', body: { quantity } }); dispatch(replaceItems(asCartItems(cart))); setCartError(''); }
+    if (!user) { dispatch(updateQuantity({ id: item.id, quantity })); if (quantity <= 0) track('remove_from_cart', { product_id: item.id }); return; }
+    try { const cart = quantity <= 0 ? await api(`cart/items/${item.id}/`, { method: 'DELETE' }) : await api(`cart/items/${item.id}/`, { method: 'PATCH', body: { quantity } }); dispatch(replaceItems(asCartItems(cart))); setCartError(''); if (quantity <= 0) track('remove_from_cart', { product_id: item.id }); }
     catch (error) { setCartError(error.message); throw error; }
   };
   const removeFromCart = async (item) => {
-    if (!user) { dispatch(removeItem(item.id)); return; }
+    if (!user) { dispatch(removeItem(item.id)); track('remove_from_cart', { product_id: item.id }); return; }
     await changeQuantity(item, 0);
   };
   const refreshSession = async () => { const session = await api('auth/session/'); setUser(session.user); return session.user; };
   const refreshAfterCheckout = async () => { await loadCart(); await refreshCatalog(); };
-  return <CommerceContext.Provider value={{ user, ready, products, categories, catalogError, cartError, mergeReport,
+  return <CommerceContext.Provider value={{ user, ready, products, categories, categorySlugs, catalogError, cartError, mergeReport,
     refreshCatalog, loadCart, retryCart, signIn, signOut, addToCart, changeQuantity, removeFromCart, refreshSession, refreshAfterCheckout, setCartError }}>{children}</CommerceContext.Provider>;
 }

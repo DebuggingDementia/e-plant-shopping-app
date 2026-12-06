@@ -40,7 +40,8 @@ def error(message, status=400, **extra):
 
 def user_data(user):
     return {'id': user.id, 'email': user.email, 'email_verified': user.email_verified,
-            'pending_email': user.pending_email, 'first_name': user.first_name, 'last_name': user.last_name}
+            'pending_email': user.pending_email, 'first_name': user.first_name, 'last_name': user.last_name,
+            'is_staff': user.is_staff}
 
 
 def image_data(image, request):
@@ -170,6 +171,8 @@ def register_view(request):
         return error('An account with this email already exists.', 409)
     login(request, user)
     send_token(user, EmailToken.Purpose.VERIFY, user.email)
+    from .analytics import safe_record_authoritative
+    safe_record_authoritative(request, 'registration_created')
     return Response({'user': user_data(user), 'message': 'Account created. Check your email to verify it.'}, status=201)
 
 
@@ -183,15 +186,21 @@ def login_view(request):
     user = authenticate(request, email=email, password=request.data.get('password', ''))
     if user is None:
         return error('Invalid email or password.', 400)
+    switching_accounts = request.user.is_authenticated and request.user.pk != user.pk
     login(request, user)
-    return Response({'user': user_data(user)})
+    response = Response({'user': user_data(user)})
+    if switching_accounts:
+        from .analytics import clear_session_cookie
+        clear_session_cookie(response)
+    return response
 
 
 @strict_csrf
 @api_view(['POST'])
 def logout_view(request):
     logout(request)
-    return Response({'user': None})
+    from .analytics import clear_session_cookie
+    return clear_session_cookie(Response({'user': None}))
 
 
 @strict_csrf
@@ -585,6 +594,8 @@ def checkout_view(request):
             product.stock_quantity -= line.quantity
             product.save(update_fields=['stock_quantity'])
         CartItem.objects.filter(cart=cart).delete()
+    from .analytics import safe_record_authoritative
+    safe_record_authoritative(request, 'order_created', order=order)
     return Response(order_data(order, True), status=201)
 
 

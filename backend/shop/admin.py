@@ -2,7 +2,8 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.core.exceptions import ValidationError
 from django.forms import ModelForm
-from .models import Address, Cart, CartImport, CartItem, Category, EmailToken, Order, OrderItem, Product, ProductImage, User
+from .models import Address, AnalyticsEvent, AnalyticsSession, AuditLog, Cart, CartImport, CartItem, Category, EmailToken, Order, OrderItem, Product, ProductImage, User
+from .services import transition_order
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
@@ -12,10 +13,27 @@ class UserAdmin(BaseUserAdmin):
     fieldsets = ((None, {'fields': ('email', 'password')}), ('Personal info', {'fields': ('first_name', 'last_name', 'pending_email', 'email_verified')}), ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}), ('Dates', {'fields': ('last_login', 'date_joined')}))
     add_fieldsets = ((None, {'classes': ('wide',), 'fields': ('email', 'usable_password', 'password1', 'password2', 'is_staff', 'is_superuser')}),)
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug')
     prepopulated_fields = {'slug': ('name',)}
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        AuditLog.objects.create(actor=request.user, action='category_updated' if change else 'category_created',
+                                target_type='category', target_id=str(obj.id), summary=f'{"Updated" if change else "Created"} category {obj.name}.')
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
@@ -23,11 +41,20 @@ class ProductImageInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'price', 'currency', 'stock_quantity', 'active', 'sort_order')
-    list_filter = ('active', 'categories')
+    list_display = ('name', 'price', 'currency', 'stock_quantity', 'publication_status', 'sort_order')
+    list_filter = ('publication_status', 'categories')
     search_fields = ('id', 'name', 'slug')
+    readonly_fields = ('active',)
     filter_horizontal = ('categories',)
     inlines = (ProductImageInline,)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        AuditLog.objects.create(actor=request.user, action='product_updated' if change else 'product_created',
+                                target_type='product', target_id=obj.id, summary=f'{"Updated" if change else "Created"} {obj.name}; status {obj.publication_status}.')
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
@@ -62,6 +89,32 @@ class OrderAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    def save_model(self, request, obj, form, change):
+        if change and 'status' in form.changed_data:
+            updated = transition_order(obj.pk, obj.status, request.user)
+            obj.status = updated.status
+
+
+class ReadOnlyAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request): return False
+    def has_change_permission(self, request, obj=None): return False
+    def has_delete_permission(self, request, obj=None): return False
+
+@admin.register(AuditLog)
+class AuditLogAdmin(ReadOnlyAdmin):
+    list_display = ('created_at', 'actor', 'action', 'target_type', 'target_id', 'summary')
+    def has_view_permission(self, request, obj=None): return request.user.is_superuser
+
+@admin.register(AnalyticsSession)
+class AnalyticsSessionAdmin(ReadOnlyAdmin):
+    list_display = ('id', 'started_at', 'entry_route', 'source', 'device_category')
+    def has_view_permission(self, request, obj=None): return request.user.is_superuser
+
+@admin.register(AnalyticsEvent)
+class AnalyticsEventAdmin(ReadOnlyAdmin):
+    list_display = ('event_id', 'session', 'kind', 'route', 'occurred_at')
+    def has_view_permission(self, request, obj=None): return request.user.is_superuser
 
 @admin.register(Address)
 class AddressAdmin(admin.ModelAdmin):
